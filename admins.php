@@ -75,6 +75,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </form>
 </div>
 
+<?php if (($_GET['msg'] ?? '') === 'updated'): ?>
+  <div class="card success-box" style="margin-bottom:18px;"><strong>Admin updated successfully.</strong></div>
+<?php elseif (($_GET['msg'] ?? '') === 'deleted'): ?>
+  <div class="card success-box" style="margin-bottom:18px;"><strong>Admin deleted successfully.</strong></div>
+<?php endif; ?>
+
 <div class="table-wrap">
   <table>
     <thead>
@@ -85,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <th>status</th>
         <th>created_at</th>
         <th>last_login_at</th>
+        <th>actions</th>
       </tr>
     </thead>
     <tbody>
@@ -96,6 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <td class="st-Present"><?php echo e($adm['status']); ?></td>
           <td class="mono"><?php echo e($adm['created_at']); ?></td>
           <td class="mono"><?php echo e($adm['last_login_at']); ?></td>
+          <td style="white-space:nowrap;">
+            <a class="btn" href="view-admin.php?id=<?php echo e(urlencode($adm['id'])); ?>">View</a>
+            <a class="btn" href="edit-admin.php?id=<?php echo e(urlencode($adm['id'])); ?>">Edit</a>
+            <form method="POST" action="delete-admin.php" style="display:inline;" onsubmit="return confirm('Delete this admin?');">
+              <input type="hidden" name="id" value="<?php echo e($adm['id']); ?>" />
+              <button type="submit" class="btn">Delete</button>
+            </form>
+          </td>
         </tr>
       <?php endforeach; ?>
     </tbody>

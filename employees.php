@@ -24,6 +24,12 @@ if ($search !== '') {
   <a class="btn btn-primary" href="add-employee.php">+ Add Employee</a>
 </div>
 
+<?php if (($_GET['msg'] ?? '') === 'updated'): ?>
+  <div class="card success-box" style="margin-bottom:18px;"><strong>Employee updated successfully.</strong></div>
+<?php elseif (($_GET['msg'] ?? '') === 'deleted'): ?>
+  <div class="card success-box" style="margin-bottom:18px;"><strong>Employee deleted successfully.</strong></div>
+<?php endif; ?>
+
 <div class="table-wrap">
   <form method="GET" action="employees.php" class="toolbar">
     <input type="text" name="q" placeholder="Search by ID, name, email, or department..." value="<?php echo e($search); ?>" style="flex:1;min-width:220px;" />
@@ -42,6 +48,7 @@ if ($search !== '') {
         <th>shift</th>
         <th>joining_date</th>
         <th>status</th>
+        <th>actions</th>
       </tr>
     </thead>
     <tbody>
@@ -56,6 +63,14 @@ if ($search !== '') {
           <td class="mono"><?php echo e($emp['shift']); ?></td>
           <td class="mono"><?php echo e($emp['joining_date']); ?></td>
           <td class="st-Present"><?php echo e($emp['status']); ?></td>
+          <td style="white-space:nowrap;">
+            <a class="btn" href="view-employee.php?id=<?php echo e(urlencode($emp['id'])); ?>">View</a>
+            <a class="btn" href="edit-employee.php?id=<?php echo e(urlencode($emp['id'])); ?>">Edit</a>
+            <form method="POST" action="delete-employee.php" style="display:inline;" onsubmit="return confirm('Delete this employee? Their attendance records will also be deleted.');">
+              <input type="hidden" name="id" value="<?php echo e($emp['id']); ?>" />
+              <button type="submit" class="btn">Delete</button>
+            </form>
+          </td>
         </tr>
       <?php endforeach; ?>
     </tbody>
