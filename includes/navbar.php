@@ -4,6 +4,7 @@ $navItems = [
     ['id' => 'add-employee', 'label' => 'Add Employee Form', 'href' => 'add-employee.php', 'section' => 'Workspace'],
     ['id' => 'attendance', 'label' => 'Attendance Table', 'href' => 'attendance.php', 'section' => 'Workspace'],
     ['id' => 'employees', 'label' => 'Employees Table', 'href' => 'employees.php', 'section' => 'Tables'],
+    ['id' => 'departments', 'label' => 'Departments Table', 'href' => 'departments.php', 'section' => 'Tables'],
     ['id' => 'admins', 'label' => 'Admins Table', 'href' => 'admins.php', 'section' => 'Tables'],
     ['id' => 'records', 'label' => 'Attendance Records', 'href' => 'attendance-records.php', 'section' => 'Tables'],
 ];

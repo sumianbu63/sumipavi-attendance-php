@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <div class="table-wrap">
-  <table>
+  <table data-enhance>
     <thead>
       <tr>
         <th>full_name</th>
@@ -117,4 +117,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </table>
 </div>
 
+<script src="assets/table.js"></script>
 <?php include 'includes/footer.php'; ?>

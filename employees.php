@@ -31,12 +31,7 @@ if ($search !== '') {
 <?php endif; ?>
 
 <div class="table-wrap">
-  <form method="GET" action="employees.php" class="toolbar">
-    <input type="text" name="q" placeholder="Search by ID, name, email, or department..." value="<?php echo e($search); ?>" style="flex:1;min-width:220px;" />
-    <button type="submit" class="btn">Filter</button>
-    <?php if ($search !== ''): ?><a class="btn" href="employees.php">Reset</a><?php endif; ?>
-  </form>
-  <table>
+  <table data-enhance>
     <thead>
       <tr>
         <th>employee_code</th>
@@ -77,4 +72,5 @@ if ($search !== '') {
   </table>
 </div>
 
+<script src="assets/table.js"></script>
 <?php include 'includes/footer.php'; ?>

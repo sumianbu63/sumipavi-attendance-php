@@ -29,5 +29,11 @@ $employees = loadEmployees($conn);
 $attendanceRecords = loadAttendance($conn);
 
 $departments = ['Engineering', 'Design', 'Operations', 'Human Resources', 'Finance', 'Sales'];
+// Use the departments table once departments.sql has been imported
+try {
+    $departments = array_column($conn->query('SELECT name FROM departments ORDER BY name')->fetch_all(MYSQLI_ASSOC), 'name');
+} catch (mysqli_sql_exception $ex) {
+    error_log($ex->getMessage());
+}
 $shifts = ['09:00 – 18:00', '09:30 – 18:30', '13:00 – 22:00'];
 ?>
