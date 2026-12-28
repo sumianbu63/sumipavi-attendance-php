@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auth.php';
 ob_start(); // allows header() redirect after the layout has started
 $pageTitle = 'Edit Admin';
 $activePage = 'admins';

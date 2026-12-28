@@ -7,5 +7,5 @@ Setup (Laragon)
 4. db.php uses user "root" with an empty password. Change it if yours differs.
 5. Open http://localhost/sumipavi-employee-attendance/index.php
 
-Demo sign in: admin@sumipavi.com / admin123
+Admin login: run "php create_admin.php" in this folder, then sign in with that username and password.
 All data is dummy data.

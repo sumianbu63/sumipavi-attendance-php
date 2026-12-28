@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auth.php';
 $pageTitle = 'Add Employee Form';
 $activePage = 'add-employee';
 

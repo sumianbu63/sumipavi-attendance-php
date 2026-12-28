@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auth.php';
 // Deletes only on POST (the list page asks for confirmation first)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: admins.php');

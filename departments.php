@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/auth.php';
 ob_start(); // allows header() redirect after the layout has started
 $pageTitle = 'Departments Table';
 $activePage = 'departments';
@@ -7,20 +8,7 @@ include 'includes/sample-data.php';
 include 'includes/header.php';
 include 'includes/navbar.php';
 
-if ($conn->query("SHOW TABLES LIKE 'departments'")->num_rows === 0) {
-    $conn->query("CREATE TABLE departments (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(80) NOT NULL UNIQUE,
-        description VARCHAR(255) NOT NULL DEFAULT ''
-    )");
-    $conn->query("INSERT INTO departments (name, description) VALUES
-        ('Engineering', 'Software development and testing'),
-        ('Design', 'UI/UX and content design'),
-        ('Operations', 'Daily operations and shifts'),
-        ('Human Resources', 'Hiring and employee support'),
-        ('Finance', 'Accounts and payroll'),
-        ('Sales', 'Customers and sales')");
-}$error = '';
+$error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
     $description = trim($_POST['description'] ?? '');

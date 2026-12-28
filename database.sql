@@ -6,6 +6,7 @@ SET NAMES utf8mb4;
 
 CREATE TABLE admins (
   id VARCHAR(40) PRIMARY KEY,
+  username VARCHAR(50) DEFAULT NULL UNIQUE,
   full_name VARCHAR(120) NOT NULL,
   email VARCHAR(160) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
@@ -43,9 +44,9 @@ CREATE TABLE attendance (
 );
 
 INSERT INTO admins (id, full_name, email, password_hash, role, status, created_at, last_login_at) VALUES
-  ('adm_sumi', 'Sumithra', 'admin@sumipavi.com', '$2y$10$AYHxrpsqu60z1.9cOXGQIeV0iAEr6ef8bySfWXxAMazPIBHDOid/.', 'Super Admin', 'Active', '2026-08-24', '22 Dec 2026'),
-  ('adm_pavi', 'Pavithra R.', 'pavi@sumipavi.com', '$2y$10$AYHxrpsqu60z1.9cOXGQIeV0iAEr6ef8bySfWXxAMazPIBHDOid/.', 'HR Admin', 'Active', '2026-09-18', '21 Dec 2026'),
-  ('adm_karthik', 'Karthik Selvan', 'karthik.ops@sumipavi.com', '$2y$10$AYHxrpsqu60z1.9cOXGQIeV0iAEr6ef8bySfWXxAMazPIBHDOid/.', 'Supervisor', 'Active', '2026-10-25', '20 Dec 2026');
+  ('adm_sumi', 'Sumithra', 'admin@sumipavi.com', '!', 'Super Admin', 'Active', '2026-08-24', '22 Dec 2026'),
+  ('adm_pavi', 'Pavithra R.', 'pavi@sumipavi.com', '!', 'HR Admin', 'Active', '2026-09-18', '21 Dec 2026'),
+  ('adm_karthik', 'Karthik Selvan', 'karthik.ops@sumipavi.com', '!', 'Supervisor', 'Active', '2026-10-25', '20 Dec 2026');
 
 INSERT INTO employees (id, employee_code, full_name, email, phone, department, designation, shift, joining_date, status) VALUES
   ('emp_1', 'SP-101', 'Aravind Kumar', 'aravind@sumipavi.com', '+91 98401 22314', 'Engineering', 'Frontend Developer', '09:00 – 18:00', '2024-03-11', 'Active'),
