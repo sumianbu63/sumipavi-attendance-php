@@ -2,9 +2,16 @@
 // Loads data from MySQL (file name kept so existing includes keep working)
 require_once __DIR__ . '/../db.php';
 
+// Adds the photo columns once on an older database (same as add-photo.sql)
+foreach (['employees', 'admins'] as $table) {
+    if ($conn->query("SHOW COLUMNS FROM $table LIKE 'photo'")->num_rows === 0) {
+        $conn->query("ALTER TABLE $table ADD COLUMN photo VARCHAR(100) DEFAULT NULL");
+    }
+}
+
 function loadAdmins(mysqli $conn): array {
     return $conn->query(
-        "SELECT id, full_name, email, role, status,
+        "SELECT id, full_name, email, role, status, photo,
                 DATE_FORMAT(created_at, '%d %b %Y') AS created_at,
                 COALESCE(last_login_at, '') AS last_login_at
          FROM admins ORDER BY admins.created_at, full_name"

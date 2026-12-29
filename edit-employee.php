@@ -5,6 +5,7 @@ $pageTitle = 'Edit Employee';
 $activePage = 'employees';
 
 include 'includes/sample-data.php';
+require_once __DIR__ . '/includes/photo.php';
 include 'includes/header.php';
 include 'includes/navbar.php';
 
@@ -24,14 +25,16 @@ if (!$record) {
 $errors = [];
 $form = $record; // old values fill the form
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && postTooLarge()) {
+    $errors[] = 'Photo must be under 2 MB.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['employee_code', 'full_name', 'email', 'phone', 'department', 'designation', 'shift', 'joining_date', 'status', 'remarks'] as $key) {
         $form[$key] = trim($_POST[$key] ?? '');
     }
     if (!preg_match('/^[A-Za-z]{2,5}-?\d{2,6}$/', $form['employee_code'])) {
         $errors[] = 'Use a valid Employee ID such as SP-111.';
     }
-    $others = array_filter($employees, fn($emp) => $emp['id'] !== $id);
+    $others = array_filter($employees, fn($emp) => (string)$emp['id'] !== (string)$id);
     if (isDuplicateEmployeeCode($form['employee_code'], $others)) $errors[] = 'This Employee ID already exists.';
     if ($form['full_name'] === '') $errors[] = 'Full Name is required.';
     if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) $errors[] = 'Enter a valid email address.';
@@ -42,15 +45,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isValidDateString($form['joining_date'])) $errors[] = 'Enter a valid joining date.';
     if (!in_array($form['status'], ['Active', 'Inactive'], true)) $errors[] = 'Choose a valid status.';
 
+    $photoMsg = photoError($_FILES['photo'] ?? null);
+    if ($photoMsg !== '') $errors[] = $photoMsg;
+
     if (empty($errors)) {
+        $newPhoto = savePhoto($_FILES['photo'] ?? null);
+        $photo = $newPhoto ?? $record['photo'];
         try {
-            $stmt = $conn->prepare('UPDATE employees SET employee_code = ?, full_name = ?, email = ?, phone = ?, department = ?, designation = ?, shift = ?, joining_date = ?, status = ?, remarks = ? WHERE id = ?');
-            $stmt->bind_param('sssssssssss', $form['employee_code'], $form['full_name'], $form['email'], $form['phone'], $form['department'], $form['designation'], $form['shift'], $form['joining_date'], $form['status'], $form['remarks'], $id);
+            $stmt = $conn->prepare('UPDATE employees SET employee_code = ?, full_name = ?, email = ?, phone = ?, department = ?, designation = ?, shift = ?, joining_date = ?, status = ?, remarks = ?, photo = ? WHERE id = ?');
+            $stmt->bind_param('ssssssssssss', $form['employee_code'], $form['full_name'], $form['email'], $form['phone'], $form['department'], $form['designation'], $form['shift'], $form['joining_date'], $form['status'], $form['remarks'], $photo, $id);
             $stmt->execute();
+            if ($newPhoto) deletePhoto($record['photo']);
             header('Location: employees.php?msg=updated');
             exit;
         } catch (mysqli_sql_exception $ex) {
             error_log($ex->getMessage());
+            deletePhoto($newPhoto);
             $errors[] = $ex->getCode() === 1062 ? 'This value is already used by another record.' : 'Could not update. Please try again.';
         }
     }
@@ -65,8 +75,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <div class="card" style="max-width:820px;">
-  <form method="POST" action="edit-employee.php?id=<?php echo e(urlencode($id)); ?>">
+  <form method="POST" action="edit-employee.php?id=<?php echo e(urlencode($id)); ?>" enctype="multipart/form-data">
     <div class="form-grid">
+      <?php $currentPhoto = $record['photo'] ?? ''; $photoFieldError = ''; ?>
+      <?php include __DIR__ . '/includes/photo-field.php'; ?>
+
       <div class="field">
         <label for="employee_code">Employee Code</label>
         <input id="employee_code" name="employee_code" type="text" value="<?php echo e($form['employee_code']); ?>" />

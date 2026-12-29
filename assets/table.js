@@ -29,9 +29,34 @@ document.querySelectorAll('table[data-enhance]').forEach(function (table) {
     }).map(function (c) { return c.textContent; }).join(' ').toLowerCase();
   }
 
+  // Tables with data-search-url ask PHP which rows match (no page reload)
+  var url = table.getAttribute('data-search-url');
+  var matches = null; // IDs returned by PHP, null means show all
+  var latest = 0;
+
+  function serverSearch() {
+    var current = ++latest;
+    fetch(url + '?q=' + encodeURIComponent(search.value.trim()))
+      .then(function (res) {
+        if (res.redirected) { window.location.href = res.url; return null; } // login expired
+        if (!res.ok) throw new Error('Search failed');
+        return res.json();
+      })
+      .then(function (ids) {
+        if (ids === null || current !== latest) return;
+        matches = new Set(ids.map(String));
+        page = 1;
+        render();
+      })
+      .catch(function () { if (current === latest) info.textContent = 'Search failed. Please try again.'; });
+  }
+
   function render() {
     var term = search.value.trim().toLowerCase();
-    var found = rows.filter(function (r) { return text(r).indexOf(term) !== -1; });
+    var found = rows.filter(function (r) {
+      if (url) return matches === null || matches.has(r.dataset.id);
+      return text(r).indexOf(term) !== -1;
+    });
     if (sortCol >= 0) {
       found.sort(function (a, b) {
         return dir * a.cells[sortCol].textContent.trim()
@@ -62,7 +87,11 @@ document.querySelectorAll('table[data-enhance]').forEach(function (table) {
     });
   });
 
-  search.addEventListener('input', function () { page = 1; render(); });
+  search.addEventListener('input', function () {
+    if (url) { serverSearch(); return; }
+    page = 1;
+    render();
+  });
   bar.querySelector('select').addEventListener('change', function (e) { size = Number(e.target.value); page = 1; render(); });
   buttons[0].addEventListener('click', function () { page--; render(); });
   buttons[1].addEventListener('click', function () { page++; render(); });

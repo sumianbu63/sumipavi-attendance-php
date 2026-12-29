@@ -19,6 +19,8 @@ A web app to manage employees, departments and daily attendance, with a secure a
 | 🏢 Departments | Add, view, edit, delete |
 | 🛡️ Admins | Add, view, edit, delete |
 | 🗓️ Attendance | Mark and view records |
+| 🔍 Search | Results from PHP with JavaScript `fetch`, no page reload |
+| 🖼️ Employee & Admin Photo | JPG / PNG upload, under 2 MB |
 
 ## 🔒 Security
 - Passwords hashed with `password_hash()`

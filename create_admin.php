@@ -17,7 +17,7 @@ if ($username === '' || strlen($password) < 8) {
 $hash = password_hash($password, PASSWORD_DEFAULT);
 $stmt = $conn->prepare(
     "INSERT INTO admins (id, username, full_name, email, password_hash, role, created_at)
-     VALUES ('adm_sumi', ?, 'Sumithra', 'admin@sumipavi.com', ?, 'Super Admin', CURDATE())
+     VALUES (1, ?, 'Sumithra', 'admin@sumipavi.com', ?, 'Super Admin', CURDATE())
      ON DUPLICATE KEY UPDATE username = VALUES(username), password_hash = VALUES(password_hash)"
 );
 $stmt->bind_param('ss', $username, $hash);

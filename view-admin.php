@@ -24,6 +24,9 @@ if (!$record) {
 <div class="page-head"><div><h1>Admin Details</h1></div></div>
 <div class="table-wrap" style="max-width:720px;">
   <table>
+    <?php if ($record['photo']): ?>
+      <tr><th>photo</th><td><img src="uploads/<?php echo e($record['photo']); ?>" alt="Admin photo" style="width:140px;border-radius:8px;" /></td></tr>
+    <?php endif; ?>
     <?php foreach (['full_name', 'email', 'role', 'status'] as $field): ?>
       <tr>
         <th><?php echo e($field); ?></th>

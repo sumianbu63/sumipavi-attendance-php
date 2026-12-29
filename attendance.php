@@ -30,13 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         try {
-            $id = 'att_' . bin2hex(random_bytes(8));
             $markedBy = $currentUser['full_name'];
             $stmt = $conn->prepare(
-                'INSERT INTO attendance (id, employee_id, attendance_date, status, check_in, check_out, notes, marked_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO attendance (employee_id, attendance_date, status, check_in, check_out, notes, marked_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
-            $stmt->bind_param('ssssssss', $id, $employeeId, $attDate, $status, $checkIn, $checkOut, $notes, $markedBy);
+            $stmt->bind_param('sssssss', $employeeId, $attDate, $status, $checkIn, $checkOut, $notes, $markedBy);
             $stmt->execute();
 
             $postedEntry = compact('empCode', 'attDate', 'status', 'checkIn', 'checkOut', 'notes');

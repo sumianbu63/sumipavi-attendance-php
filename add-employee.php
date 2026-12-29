@@ -4,6 +4,7 @@ $pageTitle = 'Add Employee Form';
 $activePage = 'add-employee';
 
 include 'includes/sample-data.php';
+require_once __DIR__ . '/includes/photo.php';
 include 'includes/header.php';
 include 'includes/navbar.php';
 
@@ -25,7 +26,9 @@ $form = [
     'remarks'       => '',
 ];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && postTooLarge()) {
+    $errors['photo'] = 'Photo must be under 2 MB.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($form as $key => $default) {
         $form[$key] = trim($_POST[$key] ?? '');
     }
@@ -82,23 +85,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['status'] = 'Choose a valid status.';
     }
 
+    $photoMsg = photoError($_FILES['photo'] ?? null);
+    if ($photoMsg !== '') {
+        $errors['photo'] = $photoMsg;
+    }
+
     if (empty($errors)) {
+        $photo = savePhoto($_FILES['photo'] ?? null);
         try {
-            $id = 'emp_' . bin2hex(random_bytes(8));
+            $saved = array_map(fn($v) => $v, $form); // copy before bind_param binds by reference
             $stmt = $conn->prepare(
-                'INSERT INTO employees (id, employee_code, full_name, email, phone, department, designation, shift, joining_date, status, remarks)
+                'INSERT INTO employees (employee_code, full_name, email, phone, department, designation, shift, joining_date, status, remarks, photo)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
-            $stmt->bind_param('sssssssssss', $id, $form['employee_code'], $form['full_name'], $form['email'],
+            $stmt->bind_param('sssssssssss', $form['employee_code'], $form['full_name'], $form['email'],
                 $form['phone'], $form['department'], $form['designation'], $form['shift'],
-                $form['joining_date'], $form['status'], $form['remarks']);
+                $form['joining_date'], $form['status'], $form['remarks'], $photo);
             $stmt->execute();
 
-            $submittedData = $form;
+            $submittedData = $saved;
             $allEmployees = loadEmployees($conn);
             $form['employee_code'] = getNextEmployeeCode($allEmployees);
         } catch (mysqli_sql_exception $ex) {
             error_log($ex->getMessage());
+            deletePhoto($photo);
             $errors['form'] = $ex->getCode() === 1062
                 ? 'This Employee ID or email is already saved.'
                 : 'Could not save the employee. Please try again.';
@@ -152,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <h3 style="margin:0 0 4px;">Employee Details</h3>
   <p class="muted" style="margin:0 0 18px;">All required fields are validated server-side in PHP before display</p>
 
-  <form method="POST" action="add-employee.php" novalidate>
+  <form method="POST" action="add-employee.php" enctype="multipart/form-data" novalidate>
     <div class="form-grid">
       <div class="field">
         <label for="employee_code">Employee ID *</label>
@@ -216,6 +226,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php if (isset($errors['joining_date'])): ?><span class="field-err"><?php echo e($errors['joining_date']); ?></span><?php endif; ?>
       </div>
 
+      <?php $currentPhoto = ''; $photoFieldError = $errors['photo'] ?? ''; ?>
+      <?php include __DIR__ . '/includes/photo-field.php'; ?>
+
       <div class="field" style="grid-column:1/-1;">
         <label for="remarks">Notes / Remarks (optional — try HTML tags to verify escaping)</label>
         <input id="remarks" name="remarks" placeholder="e.g. Joined Chennai engineering team" value="<?php echo e($form['remarks']); ?>" />
@@ -230,7 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <?php if (!empty($errors)):
-  $fieldOrder = ['employee_code', 'status', 'full_name', 'email', 'phone', 'department', 'designation', 'shift', 'joining_date', 'remarks'];
+  $fieldOrder = ['employee_code', 'status', 'full_name', 'email', 'phone', 'department', 'designation', 'shift', 'joining_date', 'photo', 'remarks'];
   $firstErrorField = '';
   foreach ($fieldOrder as $fKey) {
       if (isset($errors[$fKey])) {

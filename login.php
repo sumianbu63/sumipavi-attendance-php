@@ -41,61 +41,75 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Sign In — SumiPavi</title>
-  <link rel="stylesheet" href="assets/style.css" />
   <style>
-    body{margin:0;font-family:"Segoe UI",system-ui,sans-serif}
-    .auth-shell{display:flex;min-height:100vh}
-    .auth-left{flex:1;position:relative;overflow:hidden;background:#0E1F21;color:#fff}
-    .auth-left::before,.auth-left::after{content:"";position:absolute;border-radius:50%;border:40px solid rgba(255,255,255,.07)}
-    .auth-left::before{width:320px;height:320px;right:-120px;top:-100px}
-    .auth-left::after{width:220px;height:220px;right:40px;bottom:-110px}
-    .auth-left h1{font-size:40px;line-height:1.2;color:#fff}
-    .auth-left p,.auth-left .muted-dark{color:#C2D4D5}
-    .auth-right{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#F5F7F7 radial-gradient(#d5e5e4 1.5px,transparent 1.5px);background-size:22px 22px}
-    .auth-card{position:relative;width:100%;max-width:400px;box-sizing:border-box;margin-top:40px;padding:62px 36px 36px;text-align:center;background:#fff;border:1px solid #E2E8E8;border-radius:28px 8px 28px 8px;box-shadow:0 24px 60px rgba(14,31,33,.16)}
-    .badge{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#115E59,#0F766E);border:6px solid #fff;box-shadow:0 8px 20px rgba(15,118,110,.3)}
-    .auth-card h2{font-size:26px;color:#0E1F21}
-    .auth-card .field{margin-bottom:16px;text-align:left}
-    .auth-card label{color:#115E59}
-    .auth-card input{width:100%;box-sizing:border-box;padding:13px 18px;border:1.5px solid #E2E8E8;border-radius:999px;background:#F5F7F7;font-size:15px}
-    .auth-card input:focus{outline:none;border-color:#0F766E;background:#fff;box-shadow:0 0 0 4px rgba(15,118,110,.15)}
-    .auth-card button.btn-primary{padding:14px;border:0;border-radius:999px;font-size:15px;font-weight:600;letter-spacing:.5px;color:#fff;background:linear-gradient(90deg,#0F766E,#115E59);cursor:pointer;transition:transform .15s,box-shadow .15s}
-    .auth-card button.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,118,110,.35)}
-    .auth-card .show-pass{display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;margin-bottom:8px}
-    .auth-card .show-pass input{width:auto;accent-color:#0F766E}
-    @media(max-width:800px){.auth-left{display:none}}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:"Segoe UI",system-ui,sans-serif;color:#0d1f22;min-height:100vh;display:grid;grid-template-columns:52% 48%}
+    .side{background:#0d1f22;color:#fff;position:relative;overflow:hidden;padding:75px 55px;display:flex;flex-direction:column}
+    .side::before,.side::after{content:"";position:absolute;border:50px solid rgba(255,255,255,.07);border-radius:50%}
+    .side::before{width:500px;height:500px;top:-125px;right:-150px}
+    .side::after{width:380px;height:380px;bottom:-230px;left:400px}
+    .brand{font-size:22px;font-weight:700}
+    .hero{margin:auto 0;max-width:540px;position:relative}
+    .hero h1{font-size:48px;line-height:1.25;margin-bottom:22px}
+    .hero p{font-size:17px;line-height:1.6;color:#c3d1d2;max-width:470px}
+    .main{display:grid;place-items:center;padding:80px 20px 40px;background:#f5f8f8 radial-gradient(#cfdcda 2px,transparent 2px) 0 0/30px 30px}
+    .card{width:100%;max-width:500px;background:#fff;border-radius:36px 8px;padding:88px 45px 45px;position:relative;box-shadow:0 20px 50px rgba(13,31,34,.1)}
+    .badge{position:absolute;top:-50px;left:50%;transform:translateX(-50%);width:100px;height:100px;border-radius:50%;border:7px solid #fff;background:linear-gradient(135deg,#125e58,#11776d);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(17,119,109,.25)}
+    h2{text-align:center;font-size:32px}
+    .sub{text-align:center;color:#687b86;margin:8px 0 26px}
+    label{display:block;font-size:15px;font-weight:600;color:#11675f;margin-bottom:8px}
+    input{width:100%;height:64px;font:inherit;font-size:17px;padding:0 24px;border:2px solid #e2e9e9;border-radius:32px;background:#f5f8f8;color:inherit;outline:none;margin-bottom:28px}
+    input:focus{border-color:#11776d;background:#fff;box-shadow:0 0 0 4px rgba(17,119,109,.15)}
+    .pw{position:relative}
+    .pw input{padding-right:70px}
+    .pw input::-ms-reveal{display:none}
+    .eye{position:absolute;right:14px;top:10px;width:44px;height:44px;border:0;background:none;color:#11675f;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+    .eye .open,.eye.show .closed{display:none}
+    .eye.show .open{display:block}
+    .go{width:100%;height:64px;margin-top:4px;font:inherit;font-size:19px;font-weight:700;border:0;border-radius:32px;background:linear-gradient(90deg,#11776d,#125e58);color:#fff;cursor:pointer}
+    .go:hover{filter:brightness(1.1)}
+    button:focus-visible{outline:3px solid #f2b84b;outline-offset:2px}
+    .err{background:#fdecea;color:#a12622;border-radius:12px;padding:12px 16px;margin-bottom:18px}
+    @media (max-width:850px){body{grid-template-columns:1fr}.side{padding:28px;gap:24px}.hero h1{font-size:30px}.card{padding:78px 24px 30px}}
   </style>
 </head>
 <body>
-<div class="auth-shell">
-  <div class="auth-left">
-    <div class="sb-brand" style="border:0;padding:0;">SumiPavi</div>
-    <div>
-      <h1>Employee Attendance Management</h1>
-      <p>PHP includes, POST form validation, and htmlspecialchars() output protection, with MySQL storage.</p>
-    </div>
-    <div class="muted-dark">SumiPavi &middot; Internship PHP Edition</div>
+<section class="side">
+  <div class="brand">SumiPavi</div>
+  <div class="hero">
+    <h1>Employee Attendance Management</h1>
+    <p>PHP includes, POST form validation, and htmlspecialchars() output protection, with MySQL storage.</p>
   </div>
-  <div class="auth-right">
-    <div class="auth-card">
-      <div class="badge"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6 1 0 2 .2 3 .5"/><path d="M14 18l2.5 2.5L21 16"/></svg></div>
-      <h2 style="margin:0;">Admin Sign In</h2>
-      <p class="muted" style="margin:4px 0 18px;">Sign in to access SumiPavi dashboard</p>
-      <?php if ($error !== ''): ?><div class="err-box"><?php echo e($error); ?></div><?php endif; ?>
-      <form method="POST" action="login.php">
-        <div class="field">
-          <label for="username">Username</label>
-          <input id="username" name="username" type="text" value="<?php echo e($username); ?>" required />
-        </div>
-        <div class="field">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" required />
-        </div>
-        <label class="show-pass"><input type="checkbox" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'"> Show password</label>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Sign In</button>
-      </form>
-    </div>
+</section>
+<main class="main">
+  <div class="card">
+    <div class="badge"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0 1 11-5.7M15 18l2 2 4-4"/></svg></div>
+    <h2>Admin Sign In</h2>
+    <p class="sub">Sign in to access SumiPavi dashboard</p>
+    <?php if ($error !== ''): ?><div class="err" role="alert"><?php echo e($error); ?></div><?php endif; ?>
+    <form method="POST" action="login.php">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" value="<?php echo e($username); ?>" required />
+      <label for="password">Password</label>
+      <div class="pw">
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button type="button" class="eye" id="eye" aria-label="Show password">
+          <svg class="closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>
+          <svg class="open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button type="submit" class="go">Sign In</button>
+    </form>
   </div>
-</div>
+</main>
+<script>
+  var pw = document.getElementById('password'), eye = document.getElementById('eye');
+  eye.addEventListener('click', function () {
+    var show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    eye.classList.toggle('show', show);
+    eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+</script>
 </body>
 </html>

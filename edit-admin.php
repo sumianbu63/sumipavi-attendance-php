@@ -5,6 +5,7 @@ $pageTitle = 'Edit Admin';
 $activePage = 'admins';
 
 include 'includes/sample-data.php';
+require_once __DIR__ . '/includes/photo.php';
 include 'includes/header.php';
 include 'includes/navbar.php';
 
@@ -24,7 +25,9 @@ if (!$record) {
 $errors = [];
 $form = $record; // old values fill the form
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && postTooLarge()) {
+    $errors[] = 'Photo must be under 2 MB.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['full_name', 'email', 'role', 'status'] as $key) {
         $form[$key] = trim($_POST[$key] ?? '');
     }
@@ -33,15 +36,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!in_array($form['role'], ['Super Admin', 'HR Admin', 'Supervisor'], true)) $errors[] = 'Choose a valid role.';
     if (!in_array($form['status'], ['Active', 'Inactive'], true)) $errors[] = 'Choose a valid status.';
 
+    $photoMsg = photoError($_FILES['photo'] ?? null);
+    if ($photoMsg !== '') $errors[] = $photoMsg;
+
     if (empty($errors)) {
+        $newPhoto = savePhoto($_FILES['photo'] ?? null);
+        $photo = $newPhoto ?? $record['photo'];
         try {
-            $stmt = $conn->prepare('UPDATE admins SET full_name = ?, email = ?, role = ?, status = ? WHERE id = ?');
-            $stmt->bind_param('sssss', $form['full_name'], $form['email'], $form['role'], $form['status'], $id);
+            $stmt = $conn->prepare('UPDATE admins SET full_name = ?, email = ?, role = ?, status = ?, photo = ? WHERE id = ?');
+            $stmt->bind_param('ssssss', $form['full_name'], $form['email'], $form['role'], $form['status'], $photo, $id);
             $stmt->execute();
+            if ($newPhoto) deletePhoto($record['photo']);
             header('Location: admins.php?msg=updated');
             exit;
         } catch (mysqli_sql_exception $ex) {
             error_log($ex->getMessage());
+            deletePhoto($newPhoto);
             $errors[] = $ex->getCode() === 1062 ? 'This value is already used by another record.' : 'Could not update. Please try again.';
         }
     }
@@ -56,8 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php endif; ?>
 
 <div class="card" style="max-width:820px;">
-  <form method="POST" action="edit-admin.php?id=<?php echo e(urlencode($id)); ?>">
+  <form method="POST" action="edit-admin.php?id=<?php echo e(urlencode($id)); ?>" enctype="multipart/form-data">
     <div class="form-grid">
+      <?php $currentPhoto = $record['photo'] ?? ''; $photoTitle = 'Admin Photo'; $photoFieldError = ''; include __DIR__ . '/includes/photo-field.php'; ?>
       <div class="field">
         <label for="full_name">Full Name</label>
         <input id="full_name" name="full_name" type="text" value="<?php echo e($form['full_name']); ?>" />

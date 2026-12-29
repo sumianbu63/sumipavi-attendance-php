@@ -32,7 +32,7 @@ if ($search !== '') {
 <?php endif; ?>
 
 <div class="table-wrap">
-  <table data-enhance>
+  <table class="employees" data-enhance data-search-url="search.php">
     <thead>
       <tr>
         <th>employee_code</th>
@@ -49,10 +49,19 @@ if ($search !== '') {
     </thead>
     <tbody>
       <?php foreach ($allEmployees as $emp): ?>
-        <tr>
+        <tr data-id="<?php echo e($emp['id']); ?>">
           <td class="mono"><?php echo e($emp['employee_code']); ?></td>
-          <td><strong><?php echo e($emp['full_name']); ?></strong></td>
-          <td><?php echo e($emp['email']); ?></td>
+          <td>
+            <div class="emp-name">
+              <?php if ($emp['photo']): ?>
+                <img class="avatar" src="uploads/<?php echo e($emp['photo']); ?>" alt="" />
+              <?php else: ?>
+                <img class="avatar" src="assets/person.svg" alt="" />
+              <?php endif; ?>
+              <strong><?php echo e($emp['full_name']); ?></strong>
+            </div>
+          </td>
+          <td><?php echo str_replace('@', '<wbr>@', e($emp['email'])); ?></td>
           <td class="mono"><?php echo e($emp['phone']); ?></td>
           <td><?php echo e($emp['department']); ?></td>
           <td><?php echo e($emp['designation']); ?></td>
