@@ -7,6 +7,7 @@ $navItems = [
     ['id' => 'departments', 'label' => 'Departments Table', 'href' => 'departments.php', 'section' => 'Tables'],
     ['id' => 'admins', 'label' => 'Admins Table', 'href' => 'admins.php', 'section' => 'Tables'],
     ['id' => 'records', 'label' => 'Attendance Records', 'href' => 'attendance-records.php', 'section' => 'Tables'],
+    ['id' => 'report', 'label' => 'Monthly Report', 'href' => 'monthly-report.php', 'section' => 'Tables'],
 ];
 
 $initials = '';

@@ -1,2 +1,4 @@
 uploads/*.jpg
 uploads/*.png
+db.config.php
+sumipavi_attendance.sql

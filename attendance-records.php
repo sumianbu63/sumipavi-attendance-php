@@ -16,7 +16,7 @@ include 'includes/navbar.php';
 </div>
 
 <div class="table-wrap">
-  <table>
+  <table data-enhance>
     <thead>
       <tr>
         <th>attendance_date</th>
@@ -46,4 +46,5 @@ include 'includes/navbar.php';
   </table>
 </div>
 
+<script src="assets/table.js"></script>
 <?php include 'includes/footer.php'; ?>

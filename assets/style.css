@@ -139,3 +139,9 @@ table.employees td:nth-child(8) { white-space: nowrap; }
 .field label.photo-button { color: #fff; }
 .photo-input:focus-visible + .photo-button { outline: 3px solid #F2B84B; outline-offset: 2px; }
 .photo-rules { margin: 8px 0 0; font-size: 12px; }
+
+/* Monthly report printing */
+@media print {
+  .sidebar, .topbar, .no-print, footer { display: none !important; }
+  .main { margin: 0 !important; }
+}

@@ -5,6 +5,11 @@ $dbUser = 'root';
 $dbPass = '';
 $dbName = 'sumipavi_attendance';
 
+// On live hosting, db.config.php (not in GitHub) replaces the values above
+if (is_file(__DIR__ . '/db.config.php')) {
+    require __DIR__ . '/db.config.php';
+}
+
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {

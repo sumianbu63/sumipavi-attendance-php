@@ -8,6 +8,14 @@ include 'includes/header.php';
 include 'includes/navbar.php';
 
 $totalEmployees = count($employees);
+
+// Total counts straight from the database
+$totals = $conn->query(
+    'SELECT (SELECT COUNT(*) FROM employees) AS employees,
+            (SELECT COUNT(*) FROM admins) AS admins,
+            (SELECT COUNT(*) FROM attendance) AS attendance'
+)->fetch_assoc();
+$totals['departments'] = count($departments);
 $presentCount = 0;
 $lateCount = 0;
 $leaveCount = 0;
@@ -35,14 +43,21 @@ $rate = $totalEmployees > 0 ? round((($presentCount + $lateCount) / $totalEmploy
   <a class="btn btn-primary" href="add-employee.php">+ Add Employee</a>
 </div>
 
+<h3 style="margin:0 0 10px;">Total Counts</h3>
+<div class="kpi-grid">
+  <?php foreach (['employees' => 'Total Employees', 'departments' => 'Total Departments', 'admins' => 'Total Admins', 'attendance' => 'Attendance Entries'] as $key => $label): ?>
+    <div class="card">
+      <div class="kpi-label"><?php echo e($label); ?></div>
+      <div class="kpi-value mono"><?php echo e($totals[$key]); ?></div>
+      <div class="kpi-sub">From MySQL database</div>
+    </div>
+  <?php endforeach; ?>
+</div>
+
+<h3 style="margin:0 0 10px;">Latest Day<?php echo $latestDate ? ' (' . e(date('d M Y', strtotime($latestDate))) . ')' : ''; ?></h3>
 <div class="kpi-grid">
   <div class="card">
-    <div class="kpi-label">Total Employees</div>
-    <div class="kpi-value mono"><?php echo e($totalEmployees); ?></div>
-    <div class="kpi-sub">Loaded from MySQL</div>
-  </div>
-  <div class="card">
-    <div class="kpi-label">Present Today</div>
+    <div class="kpi-label">Present</div>
     <div class="kpi-value mono st-Present"><?php echo e($presentCount); ?></div>
     <div class="kpi-sub"><?php echo e($lateCount); ?> marked late</div>
   </div>
@@ -54,7 +69,7 @@ $rate = $totalEmployees > 0 ? round((($presentCount + $lateCount) / $totalEmploy
   <div class="card">
     <div class="kpi-label">Attendance Rate</div>
     <div class="kpi-value mono"><?php echo e($rate); ?>%</div>
-    <div class="kpi-sub"><?php echo e(count($attendanceRecords)); ?> records today</div>
+    <div class="kpi-sub"><?php echo e(count($attendanceRecords)); ?> records on this day</div>
   </div>
 </div>
 

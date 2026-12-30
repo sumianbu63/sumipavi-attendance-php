@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <div class="table-wrap">
-  <table>
+  <table data-enhance>
     <thead>
       <tr>
         <th>Date</th>
@@ -132,4 +132,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </table>
 </div>
 
+<script src="assets/table.js"></script>
 <?php include 'includes/footer.php'; ?>
