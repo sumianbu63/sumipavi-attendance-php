@@ -145,3 +145,22 @@ table.employees td:nth-child(8) { white-space: nowrap; }
   .sidebar, .topbar, .no-print, footer { display: none !important; }
   .main { margin: 0 !important; }
 }
+
+/* Mobile: keep the hidden photo input from widening the Add Admin form */
+.inline-form input.photo-input { width: 1px; min-width: 0; flex: 0 0 1px; }
+
+/* Mobile: compact menu so page content is visible */
+@media (max-width: 900px) {
+  .sidebar { padding: 12px 10px; }
+  .sb-brand { padding-bottom: 10px; margin-bottom: 8px; }
+  .sb-label { display: none; }
+  .sb-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  .sb-link { padding: 6px 10px; font-size: 12px; }
+  .sb-foot { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 10px; }
+  .content { padding: 16px 14px; }
+  .topbar { padding: 0 14px; }
+}
+
+/* Employees table: let shift time wrap so Status is not hidden behind the buttons */
+table.employees td:nth-child(7) { white-space: normal; max-width: 62px; }
+table.employees th, table.employees td { padding-left: 4px; padding-right: 4px; }
