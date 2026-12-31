@@ -58,9 +58,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && postTooLarge()) {
         $errors['phone'] = 'Phone Number is required.';
     } elseif (!isValidPhone($form['phone'])) {
         $errors['phone'] = 'Invalid phone number. Must be 10 digits starting with 6, 7, 8, or 9 (optional +91 prefix).';
-    } elseif (isDuplicatePhone($form['phone'], $allEmployees)) {
-        $errors['phone'] = 'This phone number is already used by another employee.';
+    } else {
+  $inputDigits = substr(preg_replace('/\D+/', '', $form['phone']), -10);
+  $dupCheck = $conn->query('SELECT phone FROM employees');
+  while ($row = $dupCheck->fetch_assoc()) {
+    $existingDigits = substr(preg_replace('/\D+/', '', $row['phone'] ?? ''), -10);
+    if ($existingDigits !== '' && $existingDigits === $inputDigits) {
+      $errors['phone'] = 'This phone number already exists!';
+      break;
     }
+  }
+  $dupCheck->free();
+}
 
     if ($form['department'] === '') {
         $errors['department'] = 'Please select a department.';
