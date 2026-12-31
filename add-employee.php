@@ -58,6 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && postTooLarge()) {
         $errors['phone'] = 'Phone Number is required.';
     } elseif (!isValidPhone($form['phone'])) {
         $errors['phone'] = 'Invalid phone number. Must be 10 digits starting with 6, 7, 8, or 9 (optional +91 prefix).';
+    } elseif (isDuplicatePhone($form['phone'], $allEmployees)) {
+        $errors['phone'] = 'This phone number is already used by another employee.';
     }
 
     if ($form['department'] === '') {

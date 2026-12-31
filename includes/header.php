@@ -55,6 +55,19 @@ function isDuplicateEmployeeCode(string $code, array $existingEmployees): bool {
 }
 
 /**
+ * Check if a phone number is already used (compares the last 10 digits).
+ */
+function isDuplicatePhone(string $phone, array $existingEmployees): bool {
+    $target = substr(preg_replace('/\D/', '', $phone), -10);
+    foreach ($existingEmployees as $emp) {
+        if (substr(preg_replace('/\D/', '', (string)($emp['phone'] ?? '')), -10) === $target) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Compute next unused Employee ID (e.g. SP-111, SP-112).
  */
 function getNextEmployeeCode(array $existingEmployees): string {

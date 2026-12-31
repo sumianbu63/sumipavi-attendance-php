@@ -39,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && postTooLarge()) {
     if ($form['full_name'] === '') $errors[] = 'Full Name is required.';
     if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) $errors[] = 'Enter a valid email address.';
     if (!isValidPhone($form['phone'])) $errors[] = 'Enter a valid 10-digit phone number starting with 6, 7, 8 or 9.';
+    elseif (isDuplicatePhone($form['phone'], $others)) $errors[] = 'This phone number is already used by another employee.';
     if ($form['department'] === '') $errors[] = 'Please select a department.';
     if ($form['designation'] === '') $errors[] = 'Designation is required.';
     if ($form['shift'] === '') $errors[] = 'Please select a shift.';
